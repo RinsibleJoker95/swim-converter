@@ -1,0 +1,6 @@
+# Old Replit app: used only as a data source, not part of this project
+old-replit/
+
+node_modules/
+.DS_Store
+Thumbs.db
