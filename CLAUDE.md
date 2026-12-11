@@ -33,6 +33,13 @@ PROJECT: Swim time converter web app (one page, hosted free on GitHub Pages)
 - Parse each event and time, convert each to its 50 Free equivalent (same gender and course), and show its highest cut.
 - Sort fastest first.
 
+## How it's built
+- Plain static site, no build step: `index.html`, `styles.css`, `engine.js` (all conversion logic), `app.js` (UI). It loads `data/standards.csv` at runtime, so editing the CSV is all a standards update needs (new levels or events are picked up from the header and rows).
+- Tests: `node tests/engine.test.js`
+- Local preview: `python -m http.server 8765` (the CSV can't load from a `file://` URL).
+- Repo: https://github.com/RinsibleJoker95/swim-converter, live at https://rinsiblejoker95.github.io/swim-converter/ (GitHub Pages from `main`, root).
+- Ranker groups results by course (SCY and LCM 50 Free equivalents aren't comparable) and keeps the best time per event.
+
 ## Steps
 1. Extract the standards into `data/standards.csv` and show a summary (levels found, events found, any gaps) for review before building.
 2. After confirmation, set up a GitHub repo for this project.

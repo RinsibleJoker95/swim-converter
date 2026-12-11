@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Swim Times">
+  <title>Swim Time Converter</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23007aff'/><path d='M18 62c8 0 8-6 16-6s8 6 16 6 8-6 16-6 8 6 16 6' stroke='white' stroke-width='8' fill='none' stroke-linecap='round'/><circle cx='62' cy='34' r='9' fill='white'/></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-inner">
+      <h1 class="title">Swim Times</h1>
+      <div class="segmented tabs" role="tablist" aria-label="Tool">
+        <button role="tab" id="tab-convert" aria-controls="panel-convert" aria-selected="true">Converter</button>
+        <button role="tab" id="tab-rank" aria-controls="panel-rank" aria-selected="false">Ranker</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <p id="load-error" class="error-banner" hidden></p>
+
+    <!-- CONVERTER -->
+    <section id="panel-convert" role="tabpanel" aria-labelledby="tab-convert">
+      <div class="group">
+        <div class="row">
+          <span class="label">Gender</span>
+          <div class="segmented small" data-field="gender" role="radiogroup" aria-label="Gender">
+            <button role="radio" data-value="M">Men</button>
+            <button role="radio" data-value="W">Women</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label">Course</span>
+          <div class="segmented small" data-field="course" role="radiogroup" aria-label="Course">
+            <button role="radio" data-value="SCY">SCY</button>
+            <button role="radio" data-value="LCM">LCM</button>
+          </div>
+        </div>
+        <label class="row">
+          <span class="label">Event</span>
+          <span class="select-wrap"><select id="c-event"></select></span>
+        </label>
+        <label class="row">
+          <span class="label">Time</span>
+          <input id="c-time" class="time-input" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="1:45.32">
+        </label>
+      </div>
+      <p id="c-hint" class="hint">Enter a time like 22.19 or 1:45.32.</p>
+
+      <div id="c-result" hidden>
+        <div class="cut-card">
+          <div class="cut-name" id="c-cut-name"></div>
+          <div class="cut-gap" id="c-cut-gap"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="conv" aria-label="Equivalent times">
+            <thead>
+              <tr>
+                <th scope="col" class="ev">Event</th>
+                <th scope="col"><span>Men</span>SCY</th>
+                <th scope="col"><span>Men</span>LCM</th>
+                <th scope="col"><span>Women</span>SCY</th>
+                <th scope="col"><span>Women</span>LCM</th>
+              </tr>
+            </thead>
+            <tbody id="c-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RANKER -->
+    <section id="panel-rank" role="tabpanel" aria-labelledby="tab-rank" hidden>
+      <div class="group">
+        <div class="row">
+          <span class="label">Gender</span>
+          <div class="segmented small" data-field="rgender" role="radiogroup" aria-label="Gender">
+            <button role="radio" data-value="M">Men</button>
+            <button role="radio" data-value="W">Women</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label">If unlabeled</span>
+          <div class="segmented small" data-field="rcourse" role="radiogroup" aria-label="Course for times with no course">
+            <button role="radio" data-value="SCY">SCY</button>
+            <button role="radio" data-value="LCM">LCM</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
+        <textarea id="r-paste" rows="7" spellcheck="false" placeholder="Paste times from a SwimCloud profile, e.g.&#10;50 Y Free   21.45&#10;100 Y Fly   49.80&#10;200 L Back   2:11.30"></textarea>
+      </div>
+      <p class="hint">Each time is converted to its 50 Free equivalent in the same course. Best time per event is kept.</p>
+
+      <div id="r-results"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span id="foot-levels"></span>
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
