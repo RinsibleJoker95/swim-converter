@@ -39,6 +39,7 @@ PROJECT: Swim time converter web app (one page, hosted free on GitHub Pages)
 - Local preview: `python -m http.server 8765` (the CSV can't load from a `file://` URL).
 - Repo: https://github.com/RinsibleJoker95/swim-converter, live at https://rinsiblejoker95.github.io/swim-converter/ (GitHub Pages from `main`, root).
 - Ranker: every swim (SCY or LCM) converts to its Men's SCY 50 Free equivalent (for both genders) and ranks in one list; best time per course+event is kept. Filters: Course (SCY/LCM/Both), Events (NCAA/All; NCAA drops 1000 Free SCY, 800 Free LCM, 50 Back/Breast/Fly), Per event (Best course/All; 500 SCY pairs with 400 LCM). "All" options sit on the right and are the default.
+- Cut-level colors: `.lvl-0` (no cut) to `.lvl-9` (Top 10) in `styles.css`, assigned by level position in the CSV (not by name). Used as tinted tiles behind the Ranker's 50 Free equivalent, a dot before each cut name, a legend under the Ranker list, and a light tint on the Converter's cut card. Adjusted from the old app's colors (gray → slate → blue → green → yellow → orange → deep orange → red → purple → pink).
 
 ## Steps
 1. Extract the standards into `data/standards.csv` and show a summary (levels found, events found, any gaps) for review before building.

@@ -191,9 +191,51 @@ table.conv { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
 .rank-cut { grid-column: 2; font-size: 0.8125rem; color: var(--secondary); font-variant-numeric: tabular-nums; }
 .rank-cut b { font-weight: 600; color: var(--text); }
 .rank-cut.over b { color: var(--secondary); }
-.rank-eq { grid-row: 1 / span 2; grid-column: 3; text-align: right; }
+.rank-eq { grid-row: 1 / span 2; grid-column: 3; }
 .rank-eq strong { display: block; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .rank-eq small { font-size: 0.6875rem; color: var(--secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+/* ---------- Cut-level colors ----------
+   One hue per level, slowest → fastest, cool to warm to "royal". Index 0 = no cut,
+   1..n = levels in CSV order. Shown as tinted tiles (not solid fills) so text stays
+   legible and the list stays calm; the hue carries meaning, the number stays primary. */
+.lvl-0 { --c: #a1a8ae; }  /* Below Age Group */
+.lvl-1 { --c: #b3c3cc; }  /* Age Group 15-18 */
+.lvl-2 { --c: #5fb2e6; }  /* Senior Zones */
+.lvl-3 { --c: #44c08a; }  /* Sectionals */
+.lvl-4 { --c: #f2c21b; }  /* Futures */
+.lvl-5 { --c: #f6a23e; }  /* Winter Juniors */
+.lvl-6 { --c: #ef7d3a; }  /* Summer Juniors */
+.lvl-7 { --c: #e9584a; }  /* U.S. Open */
+.lvl-8 { --c: #9d7be0; }  /* Nationals */
+.lvl-9 { --c: #ec7fb0; }  /* Top 10 U.S. */
+:root { --tint: 26%; --tint-edge: 55%; }
+@media (prefers-color-scheme: dark) { :root { --tint: 30%; --tint-edge: 45%; } }
+
+.dot {
+  display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%;
+  background: var(--c, var(--tertiary)); margin-right: 6px; vertical-align: 1px; flex: none;
+}
+
+.rank-eq {
+  min-width: 4.75rem; padding: 6px 9px; border-radius: 11px; text-align: center;
+  background: color-mix(in srgb, var(--c, var(--fill)) var(--tint), var(--surface));
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--c, var(--separator)) var(--tint-edge), transparent);
+}
+.rank-eq small { font-size: 0.625rem; white-space: nowrap; color: color-mix(in srgb, var(--c, var(--secondary)) 35%, var(--secondary)); }
+
+.cut-card { background: color-mix(in srgb, var(--c, var(--surface)) calc(var(--tint) * 0.7), var(--surface)); }
+.cut-card.lvl-0, .cut-card.lvl-1 { background: var(--surface); }
+
+.legend {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 18px 16px 0;
+  font-size: 0.75rem; color: var(--secondary); letter-spacing: 0;
+}
+.legend span { white-space: nowrap; display: inline-flex; align-items: center; }
+
+@media (prefers-contrast: more) {
+  .rank-eq { box-shadow: inset 0 0 0 1.5px var(--c, var(--separator)); }
+}
+
 .skipped { margin: 10px 16px 0; font-size: 0.8125rem; color: var(--secondary); }
 .empty { text-align: center; color: var(--secondary); padding: 28px 16px; }
 

@@ -50,6 +50,7 @@
     const convert = name !== "rank";
     $("panel-convert").hidden = !convert;
     $("panel-rank").hidden = convert;
+    document.querySelector(".foot").hidden = !convert; // the Ranker has its own color legend
     setSegment(tabs, convert ? "tab-convert" : "tab-rank");
     if (location.hash !== (convert ? "" : "#rank")) history.replaceState(null, "", convert ? location.pathname : "#rank");
   }
@@ -100,9 +101,11 @@
     hint.hidden = true;
     input.setAttribute("aria-invalid", "false");
 
+    const result = $("c-result");
     const from = { gender: state.gender, course: state.course, event: state.event };
     const cut = E.bestCut(std, from.gender, from.course, from.event, seconds);
-    $("c-cut-name").textContent = cut.made ? cut.name : `Slower than ${cut.name}`;
+    $("c-cut-name").innerHTML = `<span class="dot"></span>${esc(cut.made ? cut.name : `Slower than ${cut.name}`)}`;
+    result.querySelector(".cut-card").className = `cut-card ${levelClass(cut)}`;
     $("c-cut-gap").textContent = `${E.formatGap(cut.gap)} ${cut.made ? "under" : "over"}`;
 
     let prevStroke = null;
@@ -120,7 +123,6 @@
       return `<tr${cls}><td class="ev">${label}</td>${cells}</tr>`;
     });
     $("c-body").innerHTML = rows.join("");
-    const result = $("c-result");
     if (result.hidden) { // re-run the arrive animation only when the result first appears
       const card = result.querySelector(".cut-card");
       card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
@@ -147,6 +149,16 @@
 
   // ---------- Ranker ----------
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+  // Color class for a cut: lvl-0 = no cut, lvl-1..9 = levels slowest → fastest.
+  function levelClass(cut) {
+    return `lvl-${cut && cut.made ? Math.min(cut.level + 1, 9) : 0}`;
+  }
+  function legendHtml() {
+    const names = ["No cut", ...std.levels];
+    return `<div class="legend" aria-label="Cut colors">${names
+      .map((n, i) => `<span class="lvl-${Math.min(i, 9)}"><span class="dot"></span>${esc(n)}</span>`).join("")}</div>`;
+  }
 
   function renderRanker() {
     const out = $("r-results");
@@ -195,16 +207,17 @@
       html += `<div class="rank-section"><h2 class="section-head">Ranked by Men's SCY 50 Free equivalent</h2><ol class="rank-list">`;
       items.forEach((s, i) => {
         const cutText = s.cut.made
-          ? `<b>${esc(s.cut.name)}</b> · ${E.formatGap(s.cut.gap)} under`
-          : `<b>No cut</b> · ${E.formatGap(s.cut.gap)} over ${esc(s.cut.name)}`;
-        html += `<li class="rank-item" style="animation-delay:${Math.min(i, 12) * 20}ms">
+          ? `<span class="dot"></span><b>${esc(s.cut.name)}</b> · ${E.formatGap(s.cut.gap)} under`
+          : `<span class="dot"></span><b>No cut</b> · ${E.formatGap(s.cut.gap)} over ${esc(s.cut.name)}`;
+        html += `<li class="rank-item ${levelClass(s.cut)}" style="animation-delay:${Math.min(i, 12) * 20}ms">
           <span class="rank-n">${i + 1}</span>
           <span class="rank-ev">${esc(s.event)} <em class="course-tag">${s.course}</em><span>${E.formatTime(s.seconds)}</span></span>
           <span class="rank-cut${s.cut.made ? "" : " over"}">${cutText}</span>
-          <span class="rank-eq"><strong>${E.formatTime(s.eq)}</strong><small>Men's 50 Free SCY</small></span>
+          <span class="rank-eq"><strong>${E.formatTime(s.eq)}</strong><small>Men's 50 SCY</small></span>
         </li>`;
       });
       html += `</ol></div>`;
+      html += legendHtml();
     }
     if (!html) {
       const msg = best.size
