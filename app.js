@@ -165,7 +165,7 @@
       if (!best.has(k) || s.seconds < best.get(k).seconds) best.set(k, s);
     }
 
-    // Every swim, either course, is placed on the SCY 50 Free scale so they rank in one list.
+    // Every swim, any gender or course, is placed on the Men's SCY 50 Free scale so they rank in one list.
     let hiddenByFilter = 0;
     let items = [...best.values()]
       .filter((s) => state.rview === "BOTH" || s.course === state.rview)
@@ -176,7 +176,7 @@
       })
       .map((s) => ({
         ...s,
-        eq: E.convert(std, { gender: g, course: s.course, event: s.event }, { gender: g, course: "SCY", event: "50 Free" }, s.seconds),
+        eq: E.convert(std, { gender: g, course: s.course, event: s.event }, { gender: "M", course: "SCY", event: "50 Free" }, s.seconds),
         cut: E.bestCut(std, g, s.course, s.event, s.seconds),
         pair: E.eventInCourse(s.event, s.course, "SCY"), // 400 Free LCM pairs with 500 Free SCY
       }))
@@ -192,7 +192,7 @@
 
     let html = "";
     if (items.length) {
-      html += `<div class="rank-section"><h2 class="section-head">Ranked by SCY 50 Free equivalent</h2><ol class="rank-list">`;
+      html += `<div class="rank-section"><h2 class="section-head">Ranked by Men's SCY 50 Free equivalent</h2><ol class="rank-list">`;
       items.forEach((s, i) => {
         const cutText = s.cut.made
           ? `<b>${esc(s.cut.name)}</b> · ${E.formatGap(s.cut.gap)} under`
@@ -201,7 +201,7 @@
           <span class="rank-n">${i + 1}</span>
           <span class="rank-ev">${esc(s.event)} <em class="course-tag">${s.course}</em><span>${E.formatTime(s.seconds)}</span></span>
           <span class="rank-cut${s.cut.made ? "" : " over"}">${cutText}</span>
-          <span class="rank-eq"><strong>${E.formatTime(s.eq)}</strong><small>50 Free SCY</small></span>
+          <span class="rank-eq"><strong>${E.formatTime(s.eq)}</strong><small>Men's 50 Free SCY</small></span>
         </li>`;
       });
       html += `</ol></div>`;
