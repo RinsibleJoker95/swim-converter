@@ -30,7 +30,7 @@ PROJECT: Swim time converter web app (one page, hosted free on GitHub Pages)
 
 ## Tab 2: Ranker
 - Paste a swimmer's unformatted times copied from their SwimCloud page.
-- Parse each event and time, convert each to its 50 Free equivalent (same gender and course), and show its highest cut.
+- Parse each event and time, convert each to its Men's SCY 50 Free equivalent (for every gender and course), and show its highest cut (measured in its own gender, course and event).
 - Sort fastest first.
 
 ## How it's built
