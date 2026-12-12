@@ -167,7 +167,7 @@
 
   // Finds every "event ... time" pair in pasted text.
   // Returns { swims: [{event, course, seconds, text}], skipped: [strings] }
-  function parseSwimCloud(text, defaultCourse) {
+  function parseSwimCloud(text, defaultCourse = "SCY") {
     const tokens = String(text)
       .replace(/[ \t]/g, " ")
       .split(/[\s,|]+/)
@@ -211,9 +211,15 @@
     return { swims, skipped };
   }
 
+  // NCAA events: everything except the 1000 Free (SCY), 800 Free (LCM) and the 50s of stroke.
+  const NON_NCAA = new Set(["SCY|1000 Free", "LCM|800 Free", "50 Back", "50 Breast", "50 Fly"]);
+  function isNcaaEvent(event, course) {
+    return !NON_NCAA.has(event) && !NON_NCAA.has(`${course}|${event}`);
+  }
+
   const api = {
     parseTime, formatTime, formatGap, loadStandards, positionOf, timeAt, convert,
-    bestCut, describeCut, eventInCourse, parseSwimCloud,
+    bestCut, describeCut, eventInCourse, parseSwimCloud, isNcaaEvent,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SwimEngine = api;

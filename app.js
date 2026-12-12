@@ -6,7 +6,7 @@
 
   const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } })();
   const state = Object.assign(
-    { gender: "M", course: "SCY", event: "50 Free", time: "", rgender: "M", rcourse: "SCY", paste: "" },
+    { gender: "M", course: "SCY", event: "50 Free", time: "", rgender: "M", rview: "BOTH", revents: "ALL", paste: "" },
     saved
   );
   function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { /* private mode */ } }
@@ -151,7 +151,7 @@
   function renderRanker() {
     const out = $("r-results");
     if (!state.paste.trim()) { out.innerHTML = ""; return; }
-    const { swims, skipped } = E.parseSwimCloud(state.paste, state.rcourse);
+    const { swims, skipped } = E.parseSwimCloud(state.paste);
     const g = state.rgender;
 
     // Keep the best time per course + event.
@@ -166,9 +166,13 @@
     }
 
     let html = "";
-    for (const course of ["SCY", "LCM"]) {
-      const items = [...best.values()]
-        .filter((s) => s.course === course)
+    let hiddenByFilter = 0;
+    const courses = state.rview === "BOTH" ? ["SCY", "LCM"] : [state.rview];
+    for (const course of courses) {
+      const inCourse = [...best.values()].filter((s) => s.course === course);
+      const shown = state.revents === "NCAA" ? inCourse.filter((s) => E.isNcaaEvent(s.event, course)) : inCourse;
+      hiddenByFilter += inCourse.length - shown.length;
+      const items = shown
         .map((s) => ({
           ...s,
           eq: E.convert(std, { gender: g, course, event: s.event }, { gender: g, course, event: "50 Free" }, s.seconds),
@@ -191,14 +195,21 @@
       });
       html += `</ol></div>`;
     }
-    if (!html) html = `<div class="rank-section"><div class="empty">No swims found. Paste lines with an event and a time, like “100 Y Fly 49.80”.</div></div>`;
+    if (!html) {
+      const msg = best.size
+        ? `No ${state.revents === "NCAA" ? "NCAA " : ""}${state.rview === "BOTH" ? "" : state.rview + " "}swims in this paste.`
+        : "No swims found. Paste lines with an event and a time, like “100 Fly SCY 49.77”.";
+      html = `<div class="rank-section"><div class="empty">${msg}</div></div>`;
+    }
+    if (hiddenByFilter) html += `<p class="skipped">${hiddenByFilter} non-NCAA event${hiddenByFilter > 1 ? "s" : ""} hidden.</p>`;
     if (skipped.length) html += `<p class="skipped">Skipped: ${skipped.map(esc).join("; ")}</p>`;
     out.innerHTML = html;
   }
 
   function initRanker() {
     bindSegment("rgender", renderRanker);
-    bindSegment("rcourse", renderRanker);
+    bindSegment("rview", renderRanker);
+    bindSegment("revents", renderRanker);
     const ta = $("r-paste");
     ta.value = state.paste;
     ta.addEventListener("input", () => { state.paste = ta.value; save(); renderRanker(); });

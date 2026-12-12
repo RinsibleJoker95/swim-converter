@@ -104,4 +104,33 @@ test("SwimCloud long-form names", () => {
   assert.deepStrictEqual(got, ["SCY 100 Fly 52.31", "LCM 200 IM 2:15.00", "LCM 50 Breast 29.10"]);
 });
 
+test("real SwimCloud profile paste", () => {
+  const paste = [
+    "25 Free SCY\t9.75\t\tSunnyside Sprint Meet\tMar 29, 2025\t",
+    "50 Free SCY\t20.25\tU\tPost 3C2A Time Trials\tMay 4, 2026\t",
+    "50 Free LCM\t24.10\tFTR-18U\tSpeedo Sectionals - La Jolla\tJul 20, 2025\t",
+    "200 Free SCY\t1:48.80\tR\tCA/NV Speedo Sectional Championship\tDec 14, 2023\t",
+    "400 Free LCM\t4:27.64\tFRESNO\tSpeedo Sectionals - Carlsbad\tMar 1, 2024\t",
+    "500 Free SCY\t4:51.33\t\tCC FDST Fresno Dolphins Prelim Finals\tJan 20, 2024\t",
+    "100 Back LCM\t1:07.04\tFRESNO\tCC CLOV Mike Snyder Memorial\tMay 28, 2023\t",
+    "50 Breast SCY\t32.38\tX\tCA TRA Invite\tSep 24, 2023\t",
+    "100 IM SCY\t56.49\t\tKern County Championship Meet\tJul 13, 2024\t",
+    "400 IM SCY\t4:29.16\t\tWSC#3 (AHC/Cuesta/BC/LA Pierce/SBCC)\tMar 27, 2026",
+  ].join("\n");
+  const { swims, skipped } = E.parseSwimCloud(paste);
+  const got = swims.map((s) => `${s.course} ${s.event} ${E.formatTime(s.seconds)}`);
+  assert.deepStrictEqual(got, [
+    "SCY 50 Free 20.25", "LCM 50 Free 24.10", "SCY 200 Free 1:48.80", "LCM 400 Free 4:27.64",
+    "SCY 500 Free 4:51.33", "LCM 100 Back 1:07.04", "SCY 50 Breast 32.38", "SCY 100 IM 56.49", "SCY 400 IM 4:29.16",
+  ]);
+  assert.strictEqual(skipped.length, 1); // the 25 Free
+});
+
+test("NCAA event filter", () => {
+  for (const [c, ev] of [["SCY", "1000 Free"], ["LCM", "800 Free"], ["SCY", "50 Back"], ["LCM", "50 Breast"], ["SCY", "50 Fly"]])
+    assert.strictEqual(E.isNcaaEvent(ev, c), false, `${c} ${ev}`);
+  for (const [c, ev] of [["SCY", "50 Free"], ["SCY", "1650 Free"], ["LCM", "1500 Free"], ["LCM", "400 Free"], ["SCY", "400 IM"]])
+    assert.strictEqual(E.isNcaaEvent(ev, c), true, `${c} ${ev}`);
+});
+
 console.log(`${passed} tests passed`);

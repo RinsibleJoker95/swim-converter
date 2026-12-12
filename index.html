@@ -88,16 +88,24 @@
           </div>
         </div>
         <div class="row">
-          <span class="label">If unlabeled</span>
-          <div class="segmented small" data-field="rcourse" role="radiogroup" aria-label="Course for times with no course">
+          <span class="label">Course</span>
+          <div class="segmented small" data-field="rview" role="radiogroup" aria-label="Courses to show">
             <button role="radio" data-value="SCY">SCY</button>
             <button role="radio" data-value="LCM">LCM</button>
+            <button role="radio" data-value="BOTH">Both</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label">Events</span>
+          <div class="segmented small" data-field="revents" role="radiogroup" aria-label="Events to show">
+            <button role="radio" data-value="ALL">All</button>
+            <button role="radio" data-value="NCAA">NCAA</button>
           </div>
         </div>
       </div>
 
       <div class="group">
-        <textarea id="r-paste" rows="7" spellcheck="false" placeholder="Paste times from a SwimCloud profile, e.g.&#10;50 Y Free   21.45&#10;100 Y Fly   49.80&#10;200 L Back   2:11.30"></textarea>
+        <textarea id="r-paste" rows="7" spellcheck="false" placeholder="Paste times from a SwimCloud profile, e.g.&#10;50 Free SCY   20.25&#10;100 Fly SCY   49.77&#10;200 IM LCM   2:26.60"></textarea>
       </div>
       <p class="hint">Each time is converted to its 50 Free equivalent in the same course. Best time per event is kept.</p>
 
