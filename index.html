@@ -102,12 +102,19 @@
             <button role="radio" data-value="ALL">All</button>
           </div>
         </div>
+        <div class="row">
+          <span class="label">Per event</span>
+          <div class="segmented small" data-field="rbest" role="radiogroup" aria-label="Courses to show per event">
+            <button role="radio" data-value="BEST">Best course</button>
+            <button role="radio" data-value="ALL">All</button>
+          </div>
+        </div>
       </div>
 
       <div class="group">
         <textarea id="r-paste" rows="7" spellcheck="false" placeholder="Paste times from a SwimCloud profile, e.g.&#10;50 Free SCY   20.25&#10;100 Fly SCY   49.77&#10;200 IM LCM   2:26.60"></textarea>
       </div>
-      <p class="hint">Each time is converted to its 50 Free equivalent in the same course. Best time per event is kept.</p>
+      <p class="hint">Every time, SCY or LCM, is converted to its SCY 50 Free equivalent and ranked in one list.</p>
 
       <div id="r-results"></div>
     </section>

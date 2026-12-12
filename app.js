@@ -6,7 +6,7 @@
 
   const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } })();
   const state = Object.assign(
-    { gender: "M", course: "SCY", event: "50 Free", time: "", rgender: "M", rview: "BOTH", revents: "ALL", paste: "" },
+    { gender: "M", course: "SCY", event: "50 Free", time: "", rgender: "M", rview: "BOTH", revents: "ALL", rbest: "ALL", paste: "" },
     saved
   );
   function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { /* private mode */ } }
@@ -165,32 +165,43 @@
       if (!best.has(k) || s.seconds < best.get(k).seconds) best.set(k, s);
     }
 
-    let html = "";
+    // Every swim, either course, is placed on the SCY 50 Free scale so they rank in one list.
     let hiddenByFilter = 0;
-    const courses = state.rview === "BOTH" ? ["SCY", "LCM"] : [state.rview];
-    for (const course of courses) {
-      const inCourse = [...best.values()].filter((s) => s.course === course);
-      const shown = state.revents === "NCAA" ? inCourse.filter((s) => E.isNcaaEvent(s.event, course)) : inCourse;
-      hiddenByFilter += inCourse.length - shown.length;
-      const items = shown
-        .map((s) => ({
-          ...s,
-          eq: E.convert(std, { gender: g, course, event: s.event }, { gender: g, course, event: "50 Free" }, s.seconds),
-          cut: E.bestCut(std, g, course, s.event, s.seconds),
-        }))
-        .filter((s) => s.eq != null)
-        .sort((a, b) => a.eq - b.eq);
-      if (!items.length) continue;
-      html += `<div class="rank-section"><h2 class="section-head">${course === "SCY" ? "Short course yards" : "Long course meters"}</h2><ol class="rank-list">`;
+    let items = [...best.values()]
+      .filter((s) => state.rview === "BOTH" || s.course === state.rview)
+      .filter((s) => {
+        const keep = state.revents !== "NCAA" || E.isNcaaEvent(s.event, s.course);
+        if (!keep) hiddenByFilter++;
+        return keep;
+      })
+      .map((s) => ({
+        ...s,
+        eq: E.convert(std, { gender: g, course: s.course, event: s.event }, { gender: g, course: "SCY", event: "50 Free" }, s.seconds),
+        cut: E.bestCut(std, g, s.course, s.event, s.seconds),
+        pair: E.eventInCourse(s.event, s.course, "SCY"), // 400 Free LCM pairs with 500 Free SCY
+      }))
+      .filter((s) => s.eq != null);
+
+    // Best course per event: keep only the faster-ranking course of each event.
+    if (state.rbest === "BEST") {
+      const byEvent = new Map();
+      for (const s of items) if (!byEvent.has(s.pair) || s.eq < byEvent.get(s.pair).eq) byEvent.set(s.pair, s);
+      items = [...byEvent.values()];
+    }
+    items.sort((a, b) => a.eq - b.eq);
+
+    let html = "";
+    if (items.length) {
+      html += `<div class="rank-section"><h2 class="section-head">Ranked by SCY 50 Free equivalent</h2><ol class="rank-list">`;
       items.forEach((s, i) => {
         const cutText = s.cut.made
           ? `<b>${esc(s.cut.name)}</b> · ${E.formatGap(s.cut.gap)} under`
           : `<b>No cut</b> · ${E.formatGap(s.cut.gap)} over ${esc(s.cut.name)}`;
         html += `<li class="rank-item" style="animation-delay:${Math.min(i, 12) * 20}ms">
           <span class="rank-n">${i + 1}</span>
-          <span class="rank-ev">${esc(s.event)}<span>${E.formatTime(s.seconds)}</span></span>
+          <span class="rank-ev">${esc(s.event)} <em class="course-tag">${s.course}</em><span>${E.formatTime(s.seconds)}</span></span>
           <span class="rank-cut${s.cut.made ? "" : " over"}">${cutText}</span>
-          <span class="rank-eq"><strong>${E.formatTime(s.eq)}</strong><small>50 Free</small></span>
+          <span class="rank-eq"><strong>${E.formatTime(s.eq)}</strong><small>50 Free SCY</small></span>
         </li>`;
       });
       html += `</ol></div>`;
@@ -210,6 +221,7 @@
     bindSegment("rgender", renderRanker);
     bindSegment("rview", renderRanker);
     bindSegment("revents", renderRanker);
+    bindSegment("rbest", renderRanker);
     const ta = $("r-paste");
     ta.value = state.paste;
     ta.addEventListener("input", () => { state.paste = ta.value; save(); renderRanker(); });

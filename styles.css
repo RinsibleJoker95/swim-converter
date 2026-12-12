@@ -184,6 +184,10 @@ table.conv { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
 .rank-n { color: var(--tertiary); font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
 .rank-ev { font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.015em; }
 .rank-ev span { font-weight: 400; color: var(--secondary); font-variant-numeric: tabular-nums; margin-left: 6px; }
+.course-tag {
+  font-style: normal; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.03em; color: var(--secondary);
+  background: var(--fill); border-radius: 5px; padding: 1px 5px; margin-left: 4px; vertical-align: 2px;
+}
 .rank-cut { grid-column: 2; font-size: 0.8125rem; color: var(--secondary); font-variant-numeric: tabular-nums; }
 .rank-cut b { font-weight: 600; color: var(--text); }
 .rank-cut.over b { color: var(--secondary); }
